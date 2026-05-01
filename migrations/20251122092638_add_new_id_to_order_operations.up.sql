@@ -1,0 +1,2 @@
+ALTER TABLE order_operations
+ADD COLUMN new_id BIGINT DEFAULT 0;

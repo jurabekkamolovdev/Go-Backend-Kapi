@@ -1,0 +1,680 @@
+definitions:
+  kapilka_request.Attempt:
+    properties:
+      code:
+        type: integer
+      first_name:
+        type: string
+      id:
+        type: integer
+      lang:
+        type: string
+      last_name:
+        type: string
+      phone:
+        type: string
+    type: object
+  kapilka_request.CartItemAddRequest:
+    properties:
+      id:
+        type: integer
+      item_id:
+        type: integer
+      quantity:
+        type: number
+    type: object
+  kapilka_request.ChangePhoneAttempt:
+    properties:
+      code:
+        type: integer
+      id:
+        type: integer
+      new_phone:
+        type: string
+    type: object
+  kapilka_request.HomeRequest:
+    properties:
+      device_id:
+        type: string
+      device_type:
+        type: string
+      id:
+        type: integer
+    type: object
+  kapilka_request.ItemGetRequest:
+    properties:
+      limit:
+        type: integer
+      offset:
+        type: integer
+    type: object
+  kapilka_request.OrderGetRequest:
+    properties:
+      limit:
+        type: integer
+      offset:
+        type: integer
+    type: object
+  kapilka_request.OrderOperationsRequest:
+    properties:
+      limit:
+        type: integer
+      offset:
+        type: integer
+      order_id:
+        type: integer
+    type: object
+  kapilka_request.PaymentMethodRequest:
+    properties:
+      card_number:
+        type: string
+      code:
+        type: string
+      expire_day:
+        type: integer
+      expire_month:
+        type: integer
+      save:
+        type: boolean
+    type: object
+  kapilka_response.CartItems:
+    properties:
+      amount:
+        type: integer
+      cart_id:
+        type: integer
+      id:
+        type: integer
+      item_id:
+        type: integer
+      quantity:
+        type: number
+    type: object
+  kapilka_response.Carts:
+    properties:
+      amount:
+        type: integer
+      created_at:
+        type: string
+      device_id:
+        type: string
+      id:
+        type: integer
+    type: object
+  kapilka_response.ItemGroups:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      name_en:
+        type: string
+      name_ru:
+        type: string
+      name_uz:
+        type: string
+      path:
+        type: string
+    type: object
+  kapilka_response.Items:
+    properties:
+      articul:
+        type: string
+      description:
+        type: string
+      discount_percent:
+        type: integer
+      discount_price:
+        type: integer
+      group_id:
+        type: integer
+      id:
+        type: integer
+      img:
+        type: string
+      price:
+        type: number
+      sku:
+        type: integer
+      stock:
+        type: number
+      unit:
+        type: string
+      unit_type:
+        type: string
+    type: object
+  kapilka_response.KapilkaResponse:
+    properties:
+      ok:
+        type: boolean
+      result:
+        items: {}
+        type: array
+    type: object
+  kapilka_response.OrderOperations:
+    properties:
+      amount:
+        type: integer
+      id:
+        type: integer
+      item_id:
+        type: integer
+      order_id:
+        type: integer
+      quantity:
+        type: number
+    type: object
+  kapilka_response.Orders:
+    properties:
+      amount:
+        type: integer
+      created_at:
+        type: string
+      delivery_amount:
+        type: integer
+      id:
+        type: integer
+      status:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  kapilka_response.PaymentMethod:
+    properties:
+      expire:
+        type: string
+      id:
+        type: integer
+      is_verfied:
+        type: boolean
+      number:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  kapilka_response.RUser:
+    properties:
+      created_at:
+        type: integer
+      first_name:
+        type: string
+      id:
+        type: integer
+      lang:
+        type: string
+      last_name:
+        type: string
+      phone:
+        type: string
+    type: object
+  kapilka_response.User:
+    properties:
+      created_at:
+        type: string
+      first_name:
+        type: string
+      id:
+        type: integer
+      lang:
+        type: string
+      last_name:
+        type: string
+      phone:
+        type: string
+      token:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: KAPILKA mobil ilovasining qisqa API hujjatlari.
+  title: KAPILKA API
+  version: v1.0
+paths:
+  /api/v1/Cart/Get:
+    post:
+      consumes:
+      - application/json
+      description: Automatically create and provide a cart to the user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.Carts'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Automatically create a cart for the user
+      tags:
+      - User
+      - Cart Get
+  /api/v1/CartItem/Add:
+    post:
+      consumes:
+      - application/json
+      description: Add user items to the created cart
+      parameters:
+      - description: Cart info
+        in: body
+        name: cart
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.CartItemAddRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.CartItems'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Add items to the cart
+      tags:
+      - User
+      - Cart Item Add
+  /api/v1/CartItem/Get:
+    post:
+      consumes:
+      - application/json
+      description: Provide the user with items currently in the cart
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.CartItems'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Allow the user to view items in the cart
+      tags:
+      - User
+      - Cart Item Get
+  /api/v1/Device/Register:
+    post:
+      consumes:
+      - application/json
+      description: Create a new device in the system
+      parameters:
+      - description: Device info
+        in: body
+        name: device
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.HomeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_request.HomeRequest'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Register a new device
+      tags:
+      - User
+      - Device
+  /api/v1/Item/Get:
+    post:
+      consumes:
+      - application/json
+      description: We use pagination to fetch items
+      parameters:
+      - description: Item info
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.ItemGetRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.Items'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Retrieve items
+      tags:
+      - User
+      - Item Get
+  /api/v1/ItemGroup/Get:
+    post:
+      consumes:
+      - application/json
+      description: Returns the list of all item groups available to the user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.ItemGroups'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Get item groups
+      tags:
+      - Item Group Get
+  /api/v1/Login/Attempt:
+    post:
+      consumes:
+      - application/json
+      description: Initial step in user creation
+      parameters:
+      - description: Login info
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.Attempt'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_request.Attempt'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: User creation initiation
+      tags:
+      - User
+      - Login Attempt
+  /api/v1/Login/Complete:
+    post:
+      consumes:
+      - application/json
+      description: Confirm user's phone number
+      parameters:
+      - description: Login info
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.Attempt'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.User'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Completion of the first stage of user creation
+      tags:
+      - User
+      - Login Complete
+  /api/v1/Order/Add:
+    post:
+      consumes:
+      - application/json
+      description: Enable users to perform order placement operations
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.Orders'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Allow users to place orders
+      tags:
+      - User
+      - Order Add
+  /api/v1/Order/Get:
+    post:
+      consumes:
+      - application/json
+      description: Enable users to view orders they have placed
+      parameters:
+      - description: Order info
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.OrderGetRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.Orders'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Allow users to view their orders
+      tags:
+      - User
+      - Order Get
+  /api/v1/OrderOperation/Get:
+    post:
+      consumes:
+      - application/json
+      description: Enable users to view operations related to their orders
+      parameters:
+      - description: Order info
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.OrderOperationsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.OrderOperations'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Allow viewing order operations
+      tags:
+      - User
+      - Order Operations Get
+  /api/v1/PaymentMethod/AddAttempt:
+    post:
+      consumes:
+      - application/json
+      description: Users provide their payment card information
+      parameters:
+      - description: Payment info
+        in: body
+        name: payment
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.PaymentMethodRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Collect user's payment card information
+      tags:
+      - User
+      - Payment Method Attempt
+  /api/v1/PaymentMethod/Complete:
+    post:
+      consumes:
+      - application/json
+      description: Receive the SMS code sent to the user
+      parameters:
+      - description: Payment info
+        in: body
+        name: payment
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.PaymentMethodRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Confirm user's card via SMS code
+      tags:
+      - User
+      - Payment Method Complete
+  /api/v1/PaymentMethod/Delete:
+    post:
+      consumes:
+      - application/json
+      description: Deletes a saved payment method belonging to the user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.KapilkaResponse'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Delete user's payment method
+      tags:
+      - Payment Method Delete
+  /api/v1/PaymentMethod/Get:
+    post:
+      consumes:
+      - application/json
+      description: Provide users with their saved card details
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.PaymentMethod'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Allow users to view their added card information
+      tags:
+      - User
+      - Payment Method Get
+  /api/v1/User/ChangePhoneAttempt:
+    post:
+      consumes:
+      - application/json
+      description: Update user's phone number
+      parameters:
+      - description: Login info
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.ChangePhoneAttempt'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_request.ChangePhoneAttempt'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: First step in updating user information
+      tags:
+      - User
+      - Change Phone Attempt
+  /api/v1/User/ChangePhoneComplete:
+    post:
+      consumes:
+      - application/json
+      description: Confirm the user's phone number change
+      parameters:
+      - description: Login info
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.ChangePhoneAttempt'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.User'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Second step in updating user information
+      tags:
+      - User
+      - Change Phone Complete
+  /api/v1/User/Edit:
+    post:
+      consumes:
+      - application/json
+      description: Confirm user details
+      parameters:
+      - description: Login info
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/kapilka_request.Attempt'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.User'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Final step in user creation
+      tags:
+      - User
+      - User Edit
+  /api/v1/User/Get:
+    post:
+      consumes:
+      - application/json
+      description: Returns all payment cards saved by the user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/kapilka_response.RUser'
+      security:
+      - BearerAuth: []
+      - DeviceID: []
+      summary: Get user's saved card information
+      tags:
+      - User Get
+securityDefinitions:
+  BearerAuthJWT:
+    in: header
+    name: Authorization
+    type: apiKey
+  DeviceID:
+    in: header
+    name: DeviceID
+    type: apiKey
+swagger: "2.0"

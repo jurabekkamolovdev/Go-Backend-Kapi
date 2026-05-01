@@ -1,0 +1,183 @@
+CREATE TYPE device_type_enum AS ENUM ('ios', 'android');
+CREATE TYPE payment_type_enum AS ENUM ('cash', 'card', 'click', 'payme');
+CREATE TYPE order_status_enum AS ENUM ('new', 'processing', 'delivered', 'canceled');
+CREATE TYPE delivery_status_enum AS ENUM ('pending', 'on_way', 'delivered');
+CREATE TYPE unit_type_enum AS ENUM ('piece', 'kg', 'liter', 'pcs', 'non_pcs');
+CREATE TYPE lang_enum AS ENUM ('ru', 'uz', 'en');
+
+CREATE TABLE "notifications" (
+  "id" integer PRIMARY KEY,
+  "user_id" integer,
+  "text" varchar
+);
+
+CREATE TABLE "devices" (
+  "id" BIGSERIAL PRIMARY KEY,
+  "device_id" uuid,
+  "device_type" device_type_enum,
+  "created_at" timestamp
+);
+
+CREATE TABLE "addresses" (
+  "id" integer PRIMARY KEY,
+  "user_id" integer,
+  "address" varchar,
+  "long" float4,
+  "lat" float4
+);
+
+CREATE TABLE "payment_methods" (
+  "id" integer PRIMARY KEY,
+  "user_id" integer,
+  "expire"	float4,
+  "expiry_day" float4
+);
+
+CREATE TABLE "order_payments" (
+  "id" integer PRIMARY KEY,
+  "uuid" uuid,
+  "order_id" integer,
+  "payment_type" payment_type_enum,
+  "amount" integer,
+  "created_at" timestamp
+);
+
+CREATE TABLE "delivery_claims" (
+  "id" integer PRIMARY KEY,
+  "uuid" uuid,
+  "user_id" integer,
+  "order_id" integer,
+  "status" delivery_status_enum,
+  "amount" integer,
+  "long" integer,
+  "lat" integer,
+  "address" varchar,
+  "created_at" timestamp
+);
+
+CREATE TABLE "order_operations" (
+  "id" integer PRIMARY KEY,
+  "order_id" integer,
+  "item_id" integer,
+  "quantity" decimal,
+  "amount" integer
+);
+
+CREATE TABLE "orders" (
+  "id" integer PRIMARY KEY,
+  "uuid" uuid,
+  "user_id" integer,
+  "delivery_amount" integer,
+  "status" order_status_enum,
+  "amount" integer,
+  "created_at" timestamp
+);
+
+CREATE TABLE "carts" (
+  "id" BIGSERIAL PRIMARY KEY,
+  "device_id" uuid,
+  "amount" integer,
+  "created_at" timestamp
+);
+
+CREATE TABLE "cart_items" (
+  "id" BIGSERIAL PRIMARY KEY,
+  "cart_id" integer,
+  "item_id" integer,
+  "quantity" decimal,
+  "amount" integer
+);
+
+CREATE TABLE "item_groups" (
+  "id" integer PRIMARY KEY,
+  "img" varchar,
+  "parent_id" integer,
+  "name" varchar,
+  "path_name" varchar,
+  "child_count" integer
+);
+
+CREATE TABLE "retail_cards" (
+  "id" integer PRIMARY KEY,
+  "user_id" integer,
+  "card_amount" integer,
+  "card_barcode" integer
+);
+
+CREATE TABLE "complementary_items" (
+  "id" integer PRIMARY KEY,
+  "item_id" integer,
+  "complementary_item_id" integer
+);
+
+CREATE TABLE "items" (
+  "id" integer PRIMARY KEY,
+  "group_id" integer,
+  "sku" integer,
+  "articul" varchar,
+  "price" integer,
+  "discount_price" integer,
+  "discount_percent" integer,
+  "img" varchar,
+  "description" varchar,
+  "unit" varchar,
+  "unit_type" unit_type_enum,
+  "stock" decimal
+);
+
+CREATE TABLE "users" (
+  "id" BIGSERIAL PRIMARY KEY,
+  "phone" varchar,
+  "first_name" varchar,
+  "last_name" varchar,
+  "lang" lang_enum,
+  "created_at" timestamp
+);
+
+COMMENT ON COLUMN "devices"."device_type" IS 'ios | android';
+
+COMMENT ON COLUMN "cart_items"."amount" IS 'сумма позиции (quantity x price)';
+
+COMMENT ON COLUMN "item_groups"."path_name" IS 'Полный путь к группе с родителями например: Молочка/Сливочные масла/7%-ные';
+
+COMMENT ON COLUMN "users"."lang" IS 'ru | uz | en';
+
+ALTER TABLE "complementary_items" ADD FOREIGN KEY ("item_id") REFERENCES "items" ("id");
+
+ALTER TABLE "complementary_items" ADD FOREIGN KEY ("complementary_item_id") REFERENCES "items" ("id");
+
+ALTER TABLE "items" ADD FOREIGN KEY ("group_id") REFERENCES "item_groups" ("id");
+
+ALTER TABLE "cart_items" ADD FOREIGN KEY ("item_id") REFERENCES "items" ("id");
+
+ALTER TABLE "cart_items" ADD FOREIGN KEY ("cart_id") REFERENCES "carts" ("id");
+
+ALTER TABLE "addresses" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id");
+
+ALTER TABLE "devices" ADD CONSTRAINT "unique_device_id" UNIQUE ("device_id");
+
+ALTER TABLE "carts" ADD FOREIGN KEY ("device_id") REFERENCES "devices" ("device_id");
+
+ALTER TABLE "item_groups" ADD FOREIGN KEY ("parent_id") REFERENCES "item_groups" ("id");
+
+ALTER TABLE "orders" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id");
+
+ALTER TABLE "order_operations" ADD FOREIGN KEY ("item_id") REFERENCES "items" ("id");
+
+ALTER TABLE "order_operations" ADD FOREIGN KEY ("order_id") REFERENCES "orders" ("id");
+
+ALTER TABLE "order_payments" ADD FOREIGN KEY ("order_id") REFERENCES "orders" ("id");
+
+ALTER TABLE "payment_methods" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id");
+
+ALTER TABLE "delivery_claims" ADD FOREIGN KEY ("order_id") REFERENCES "orders" ("id");
+
+ALTER TABLE "delivery_claims" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id");
+
+ALTER TABLE "retail_cards" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id");
+
+ALTER TABLE "notifications" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id");
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+ALTER TABLE payment_methods ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY;
